@@ -25,7 +25,7 @@ def executable_permission(pathfile):
             subprocess.run(["sudo", "chmod", "+x", pathfile], check=True)
         except subprocess.CalledProcessError:
             print("Some error occured while giving executable permission to AppImage")
-            exit(1)
+            sys.exit(1)
     return
 
 
@@ -64,10 +64,11 @@ def get_app_icon(pathfile):
 
         return icon_path
     except Exception as e:
+        print("ERROR fetching appicon")
         print(f"Error: {e}")
         if tempDir.exists():
             subprocess.run(["rm", "-rf", tempDir], capture_output=True)
-        exit(1)
+        sys.exit(1)
 
 
 def create_desktop_entry(pathfile, icon_path):
@@ -95,21 +96,25 @@ StartupNotify=true
 def main():
     if len(sys.argv) != 2:
         print("Usage: addIcon <path_to_app_image>")
-        exit(1)
+        sys.exit(1)
 
     pathfile = Path(sys.argv[1])
 
     if not pathfile.exists() or not pathfile.is_file():
         print("File not specified or found in path")
-        exit(1)
+        sys.exit(1)
 
     if pathfile.suffix != ".AppImage":
         print("File is not an AppImage")
-        exit(1)
+        sys.exit(1)
 
+    print("LOG: All prerequsites completed")
     pathfile = rename_file(pathfile)
+    print("LOG: Updated path file")
     executable_permission(pathfile)
+    print("LOG: Gave execution permission to appImage ")
     icon_path = get_app_icon(pathfile)
+    print("LOG: Got App Icon")
     desktopEntryPath = create_desktop_entry(pathfile, icon_path)
     print(desktopEntryPath)
 
